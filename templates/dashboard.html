@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Личный кабинет | Поиск сделок</title>
+    <style>
+        :root {
+            --bg-main: #ffffff;
+            --sidebar-bg: #fff0f5; 
+            --card-bg: #ffffff;
+            --text-main: #333;
+            --text-muted: #888;
+            --accent: #d87093; 
+            --accent-light: #ffb6c1;
+            --green: #2a9d8f;
+            --red: #e63946;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { display: flex; background-color: var(--bg-main); color: var(--text-main); height: 100vh; overflow: hidden; }
+
+        .sidebar { width: 250px; background-color: var(--sidebar-bg); padding: 30px 20px; display: flex; flex-direction: column; border-right: 1px solid #ffd6e0; }
+        .logo { font-size: 24px; font-weight: bold; margin-bottom: 40px; text-align: center; color: var(--accent); }
+        .menu-item { padding: 15px 20px; margin-bottom: 10px; border-radius: 10px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 10px; color: #666; text-decoration: none; font-weight: 500;}
+        .menu-item:hover, .menu-item.active { background-color: #ffffff; color: var(--accent); box-shadow: 0 2px 5px rgba(216, 112, 147, 0.2); }
+        
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header h1 { font-size: 28px; color: #333; }
+        
+        .btn-add { background-color: var(--accent); color: white; padding: 12px 25px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-add:hover { background-color: #c06080; }
+
+        .info-note { background: #fff5f7; padding: 15px 20px; border-radius: 10px; border-left: 4px solid var(--accent); margin-bottom: 30px; font-size: 14px; color: #555; }
+        .info-note b { color: var(--accent); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--card-bg); padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 1px solid #f0f0f0; }
+        .stat-card h3 { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-card .value { font-size: 36px; font-weight: bold; color: var(--text-main); }
+        .stat-card .sub { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
+
+        .add-form { background: var(--card-bg); padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 30px; display: flex; gap: 15px; align-items: center; border: 1px solid #f0f0f0; }
+        .add-form input { flex: 1; padding: 12px 15px; border: 1px solid #ffb6c1; border-radius: 8px; outline: none; transition: 0.3s; }
+        .add-form input:focus { border-color: var(--accent); box-shadow: 0 0 5px rgba(216,112,147,0.3); }
+        .add-form button { background: var(--accent); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .add-form button:hover { background: #c06080; }
+
+        .products-list { display: flex; flex-direction: column; gap: 15px; }
+        .product-item { background: var(--card-bg); padding: 20px 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; position: relative; border-left: 5px solid var(--accent-light); border: 1px solid #f0f0f0; }
+        .product-item.deal { border-left-color: var(--green); background: #f0fdf4; }
+        
+        .product-info { flex: 1; }
+        .product-name { font-weight: bold; font-size: 18px; margin-bottom: 5px; color: #333; display: flex; align-items: center; }
+        .product-url { font-size: 12px; color: var(--text-muted); text-decoration: none; }
+        .product-url:hover { color: var(--accent); }
+
+        .shop-icon { width: 20px; height: 20px; margin-right: 10px; border-radius: 4px; }
+
+        .price-info { display: flex; gap: 40px; text-align: center; }
+        .price-block { display: flex; flex-direction: column; }
+        .price-label { font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+        .price-value { font-size: 20px; font-weight: bold; }
+        .current-price { color: var(--text-main); }
+        .target-price { color: var(--accent); }
+
+        .status-badge { padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; text-align: center; min-width: 120px; }
+        .status-wait { background: #fff3cd; color: #856404; }
+        .status-deal { background: var(--green); color: white; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+        .actions { display: flex; gap: 15px; align-items: center; margin-left: 20px; }
+        .btn-delete { background: #ffebee; color: var(--red); border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .btn-delete:hover { background: #ffcdd2; }
+
+        /* Стили для пустых состояний (заглушек) */
+        .empty-state { text-align: center; padding: 60px 20px; background: var(--card-bg); border-radius: 15px; border: 2px dashed #ffb6c1; }
+        .empty-state h2 { color: var(--accent); margin-bottom: 10px; }
+        .empty-state p { color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">Цены Радар</div>
+        <!-- Добавлены классы active в зависимости от страницы -->
+        <a href="/dashboard" class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">📦 Мои товары</a>
+        <a href="/discounts" class="menu-item {% if active_page == 'discounts' %}active{% endif %}">📉 Снижения цен</a>
+        <a href="/history" class="menu-item {% if active_page == 'history' %}active{% endif %}">📜 История</a>
+        <a href="/notifications" class="menu-item {% if active_page == 'notifications' %}active{% endif %}">🔔 Уведомления</a>
+        <a href="/" class="menu-item" style="margin-top: auto;">🚪 На главную</a>
+    </aside>
+
+    <main class="main-content">
+        
+        <!-- Заголовок меняется в зависимости от страницы -->
+        <div class="header">
+            <h1>
+                {% if active_page == 'dashboard' %}Все ваши товары
+                {% elif active_page == 'discounts' %}Товары со скидкой
+                {% elif active_page == 'history' %}История изменений
+                {% elif active_page == 'notifications' %}Уведомления
+                {% endif %}
+            </h1>
+            <div class="top-controls">
+                <!-- Кнопка обновления видна только на главной и скидках -->
+                {% if active_page in ['dashboard', 'discounts'] %}
+                    <a href="/update_prices"><button class="btn-add" style="background: var(--green);">Обновить цены</button></a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Форма и статистика только для главной -->
+        {% if active_page == 'dashboard' %}
+            <div class="info-note">
+                <b>💡 Поддерживаемые сайты:</b> Ozon, Wildberries, Яндекс Маркет, DNS, М.Видео. Вставьте ссылку, и мы автоматически определим магазин. Если сайт заблокирует запрос, будет использована демо-цена.
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Товаров в отслеживании</h3>
+                    <div class="value">{{ items|length }}</div>
+                    <div class="sub">Активных ссылок</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Цен снизилось</h3>
+                    <div class="value" style="color: var(--green);">+{{ items|length }}</div>
+                    <div class="sub">Готовы к покупке</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Средняя скидка</h3>
+                    <div class="value">~10%</div>
+                    <div class="sub">По всем товарам</div>
+                </div>
+            </div>
+
+            <form action="/add" method="POST" class="add-form">
+                <input type="text" name="url" placeholder="Вставьте ссылку на товар (Ozon, WB, DNS и др.)" required>
+                <input type="number" step="0.01" name="target_price" placeholder="Желаемая цена, руб." required style="max-width: 200px;">
+                <button type="submit">Добавить товар</button>
+            </form>
+        {% endif %}
+
+        <!-- Вывод списка товаров -->
+        {% if items %}
+            <div class="products-list">
+                {% for item in items %}
+                    <div class="product-item {% if item[4] <= item[3] and item[4] > 0 %}deal{% endif %}">
+                        
+                        <div class="product-info">
+                            <div class="product-name">
+                                {% if 'Ozon' in item[2] %}
+                                    <img src="https://www.google.com/s2/favicons?domain=ozon.ru&sz=32" class="shop-icon">
+                                {% elif 'Wildberries' in item[2] %}
+                                    <img src="https://www.google.com/s2/favicons?domain=wildberries.ru&sz=32" class="shop-icon">
+                                {% elif 'DNS' in item[2] %}
+                                    <img src="https://www.google.com/s2/favicons?domain=dns-shop.ru&sz=32" class="shop-icon">
+                                {% elif 'М.Видео' in item[2] %}
+                                    <img src="https://www.google.com/s2/favicons?domain=mvideo.ru&sz=32" class="shop-icon">
+                                {% else %}
+                                    <span style="font-size: 18px; margin-right: 8px;">🛒</span>
+                                {% endif %}
+                                {{ item[2] }}
+                            </div>
+                            <a href="{{ item[1] }}" target="_blank" class="product-url">Перейти на сайт магазина →</a>
+                        </div>
+
+                        <div class="price-info">
+                            <div class="price-block">
+                                <span class="price-label">Текущая</span>
+                                <span class="price-value current-price">{{ item[4] }} ₽</span>
+                            </div>
+                            <div class="price-block">
+                                <span class="price-label">Желаемая</span>
+                                <span class="price-value target-price">{{ item[3] }} ₽</span>
+                            </div>
+                        </div>
+
+                        <div style="width: 140px; text-align: center;">
+                            {% if item[4] <= item[3] and item[4] > 0 %}
+                                <div class="status-badge status-deal">Пора покупать!</div>
+                            {% else %}
+                                <div class="status-badge status-wait">Ждем снижения</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="actions">
+                            <a href="/delete/{{ item[0] }}"><button class="btn-delete">Удалить</button></a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Заглушка, если товаров нет -->
+            <div class="empty-state">
+                <h2>📭 Здесь пока пусто</h2>
+                <p>
+                    {% if active_page == 'dashboard' %}Добавьте свой первый товар, чтобы начать отслеживать цены.
+                    {% elif active_page == 'discounts' %}Пока нет товаров с достигнутой ценой. Нажмите «Обновить цены», чтобы проверить.
+                    {% elif active_page == 'history' %}История изменения цен будет доступна в следующем обновлении.
+                    {% elif active_page == 'notifications' %}У вас нет новых уведомлений. Мы сообщим, когда цена упадет!
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

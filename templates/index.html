@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск сделок</title>
+    <style>
+        :root {
+            --primary: #d87093;
+            --bg: #fff0f5;
+            --text: #333;
+            --white: #ffffff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); }
+        
+        /* Шапка */
+        header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px 50px; background: var(--white); box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
+        }
+        .logo { font-size: 24px; font-weight: bold; color: #333; }
+        .logo span { color: var(--primary); }
+        nav a { margin-left: 30px; text-decoration: none; color: #666; font-weight: 500; }
+        nav a:hover { color: var(--primary); }
+
+        /* Главный экран */
+        .hero { 
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 80px 50px; max-width: 1200px; margin: 0 auto; 
+        }
+        .hero-text { max-width: 600px; }
+        .hero-text h1 { font-size: 60px; line-height: 1.1; margin-bottom: 20px; color: #222; }
+        .hero-text h1 span { color: var(--primary); }
+        .hero-text p { font-size: 20px; color: #555; margin-bottom: 40px; }
+        .btn { 
+            display: inline-block; padding: 15px 30px; background: var(--primary); 
+            color: white; text-decoration: none; border-radius: 30px; font-weight: bold; 
+            font-size: 18px; transition: 0.3s;
+        }
+        .btn:hover { background: #c06080; transform: translateY(-2px); }
+        .hero-img { width: 400px; height: 500px; background: #ddd; border-radius: 20px; background-image: url('https://images.unsplash.com/photo-1512428559087-560fa5ceab42?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'); background-size: cover; background-position: center; box-shadow: 0 20px 40px rgba(216, 112, 147, 0.3); }
+
+        /* Возможности */
+        .features { padding: 80px 50px; max-width: 1200px; margin: 0 auto; }
+        .features h2 { font-size: 40px; margin-bottom: 40px; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .card { 
+            background: var(--white); padding: 40px; border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-top: 5px solid var(--primary);
+        }
+        .card h3 { font-size: 22px; margin-bottom: 15px; }
+        .card p { color: #666; line-height: 1.6; }
+
+        /* Как работает */
+        .how { padding: 80px 50px; background: var(--white); }
+        .how-inner { max-width: 800px; margin: 0 auto; }
+        .how h2 { font-size: 40px; margin-bottom: 50px; text-align: center; }
+        .step { display: flex; margin-bottom: 40px; align-items: flex-start; }
+        .step-num { font-size: 60px; font-weight: bold; color: #ffb6c1; margin-right: 30px; line-height: 1; }
+        .step-text h3 { font-size: 24px; margin-bottom: 10px; }
+        .step-text p { color: #666; }
+
+        /* Футер */
+        footer { text-align: center; padding: 40px; background: #222; color: #aaa; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Поиск <span>сделок</span></div>
+        <nav>
+            <a href="#features">Возможности</a>
+            <a href="#how">Как работает</a>
+            <a href="/dashboard" style="color: var(--primary); font-weight: bold;">Войти в кабинет</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Увидел цену мечты — <span>узнал первым</span></h1>
+            <p>Сервис следит за страницами товаров и присылает уведомление, когда цена становится выгодной для покупки.</p>
+            <a href="/dashboard" class="btn">Начать отслеживать</a>
+        </div>
+        <div class="hero-img"></div>
+    </section>
+
+    <section class="features" id="features">
+        <h2>Что умеет приложение</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Веб-скрапер</h3>
+                <p>Приложение регулярно открывает страницу товара и считывает с нее актуальную цену и наличие.</p>
+            </div>
+            <div class="card">
+                <h3>Отслеживание цены</h3>
+                <p>Добавьте ссылку на желаемый товар — приложение запомнит его и следит за изменением цены.</p>
+            </div>
+            <div class="card">
+                <h3>Уведомления</h3>
+                <p>Как только цена опускается до желаемой, вы сразу видите это в личном кабинете.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="how" id="how">
+        <div class="how-inner">
+            <h2>Как это работает</h2>
+            <div class="step">
+                <div class="step-num">01</div>
+                <div class="step-text">
+                    <h3>Вы добавляете ссылку на товар</h3>
+                    <p>Вставляете адрес страницы товара, который ждете, и задаете цену, при которой готовы его купить.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">02</div>
+                <div class="step-text">
+                    <h3>Скрапер проверяет страницу</h3>
+                    <p>Веб-скрапер заходит на страницу продукта и считывает актуальную цену. Как только она меняется — приложение сразу это видит.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">03</div>
+                <div class="step-text">
+                    <h3>Вы получаете уведомление</h3>
+                    <p>Цена опустилась до вашей — в кабинете появляется зеленая плашка «Пора покупать».</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Поиск сделок. Курсовой проект.</p>
+    </footer>
+</body>
+</html>
